@@ -1,4 +1,4 @@
-name: orangeFox-x6728
+name: orangefox-x6728
 on: workflow_dispatch
 jobs:
   build:
@@ -8,37 +8,31 @@ jobs:
       - name: Dependencias
         run: |
           sudo apt-get update
-          sudo apt-get install -y git gnupg flex bison gperf build-essential zip curl zlib1g-dev libc6-dev x11proto-core-dev libx11-dev libgl1-mesa-dev libxml2-utils xsltproc unzip python3 openjdk-17-jdk
-          sudo apt-get install -y lib32z1-dev lib32ncurses-dev || echo 'paquetes 32-bit opcionales no disponibles, sigo'
-          df -h /
-      - name: Sincronizar TWRP
-        run: |
-          mkdir -p ~/twrp && cd ~/twrp
-          git config --global user.name runner
-          git config --global user.email runner@local
+          sudo apt-get install -y git openjdk-17-jdk python3 bc bison flex libssl-dev libelf-dev zip
           curl -s -o repo https://storage.googleapis.com/git-repo-downloads/repo && chmod +x repo && sudo mv repo /usr/local/bin/
-          repo init --depth=1 -u https://gitlab.com/OrangeFox/sync.git -b master
+      - name: Sincronizar OrangeFox 12.1 (legacy)
+        run: |
+          git clone --depth 1 https://gitlab.com/OrangeFox/sync.git ~/sync
+          cd ~/sync
+          bash orangefox_sync.sh --help || true
+          bash orangefox_sync.sh --branch 12.1 --path ~/fox 2>&1 | tail -20
+          cd ~/fox
           mkdir -p .repo/local_manifests
           cat > .repo/local_manifests/x6728.xml <<'EOF'
-          <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
             <remote name="github" fetch="https://github.com" />
             <project name="Voltarity/recovery_device_infinix_X6728" path="device/infinix/X6728" remote="github" revision="main" />
           </manifest>
           EOF
-          repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
-          df -h /
+          repo sync -c -j$(nproc)
       - name: Compilar
         run: |
-          cd ~/twrp
+          cd ~/fox
           source build/envsetup.sh
           lunch fox_X6728-eng
-          mka recoveryimage -j$(nproc) 2>&1 | tail -40
-      - name: Listar imagenes generadas
-        run: find ~/twrp/out/target/product/X6728 -maxdepth 1 -name '*.img' -exec ls -lh {} \;
-      - name: Subir recovery
-        uses: actions/upload-artifact@v4
+          mka recoveryimage -j$(nproc)
+      - uses: actions/upload-artifact@v4
         with:
-          name: twrp-X6728
-          path: /home/runner/twrp/out/target/product/X6728/*.img
+          name: orangefox-X6728
+          path: /home/runner/fox/out/target/product/X6728/*.img
           if-no-files-found: warn
