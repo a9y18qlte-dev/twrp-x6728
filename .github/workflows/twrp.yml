@@ -23,7 +23,7 @@ jobs:
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
             <remote name="github" fetch="https://github.com" />
-            <project name="XTENSEI/twrp_device_infinix_X6728" path="device/infinix/X6728" remote="github" />
+            <project name="XTENSEI/twrp_device_infinix_X6728" path="device/infinix/X6728" remote="github" revision="pbrp-12.1" />
           </manifest>
           EOF
           repo sync -c -j$(nproc) --force-sync --no-clone-bundle --no-tags
