@@ -17,7 +17,7 @@ jobs:
           git config --global user.name runner
           git config --global user.email runner@local
           curl -s -o repo https://storage.googleapis.com/git-repo-downloads/repo && chmod +x repo && sudo mv repo /usr/local/bin/
-          repo init --depth=1 -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git -b pbrp-12.1
+          repo init --depth=1 -u https://github.com/PitchBlackRecoveryProject/manifest_pb.git -b android-12.1
           mkdir -p .repo/local_manifests
           cat > .repo/local_manifests/x6728.xml <<'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
